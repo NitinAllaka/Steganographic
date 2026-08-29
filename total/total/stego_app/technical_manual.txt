@@ -1,0 +1,80 @@
+# Technical Manual: Steganography App Architecture & Algorithms
+
+## 1. Introduction
+This document details the technical implementation of the Steganography App. It covers the cryptographic protocols, data structures, embedding algorithms, and error correction mechanisms used.
+
+## 2. Cryptographic Architecture
+Strict adherence to modern security practices is maintained.
+
+### 2.1 Key Derivation
+- **Algorithm:** PBKDF2-HMAC-SHA256
+- **Parameters:**
+    - Iterations: 150,000 (configurable via UI)
+    - Salt: 16 bytes, randomly generated per embedding.
+    - Output Key Length: 32 bytes (256 bits).
+- **Purpose:** Derives a strong encryption key from the user's password.
+
+### 2.2 Encryption
+- **Algorithm:** AES-256-GCM (Galois/Counter Mode).
+- **Nonce:** 12 bytes, randomly generated per embedding.
+- **Associated Authenticated Data (AAD):** The header fields (Magic + Version + ECC Params) are bound to the encryption to prevent tampering.
+- **Tag:** 16 bytes, appended to the ciphertext.
+- **Purpose:** Ensures confidentiality (AES) and integrity (GCM Tag) of the payload.
+
+### 2.3 PRNG (Pseudo-Random Number Generator)
+- **Seeding:** The PRNG seed is derived deterministically from the Encryption Key and Header Salt using HMAC-SHA256.
+    - `seed = HMAC-SHA256(key, b"stego-seed" + header_salt)`
+- **Algorithm:** `numpy.random.default_rng` (PCG64).
+- **Purpose:** Determines the position of embedded bits in the carrier. This creates a "scattered" embedding which is harder to detect statistically than sequential embedding.
+
+## 3. Data Structure (The Payload)
+The data embedded into the carrier consists of two parts:
+1.  **Header:** A fixed-format metadata block.
+2.  **Body:** The Encrypted (+ Compressed + ECC encoded) payload.
+
+### 3.1 Header Structure (49 Bytes)
+See `usage.md` for the byte-level layout. The header contains everything needed to decrypt *except* the password.
+
+### 3.2 Processing Pipeline (Embedding)
+1.  **Input:** Raw File Bytes + Password.
+2.  **Compression:** zlib (level 9).
+3.  **Encryption:** AES-GCM (generates Ciphertext + Tag).
+4.  **Error Correction:** Reed-Solomon encoding is applied to the Ciphertext.
+    - Block size: 255 bytes.
+    - Parity bytes: Configurable (e.g., 32 bytes).
+5.  **Assembly:** Header + ECC-Encoded Ciphertext.
+
+## 4. Embedding Algorithms
+
+### 4.1 Image LSB (Least Significant Bit)
+- **Carrier:** PNG Images.
+- **Logic:**
+    1.  Flatten image pixels to a 1D array of channels (R, G, B, A...).
+    2.  Generate a random permutation of indices using the PRNG.
+    3.  Iterate through the payload bits.
+    4.  For each bit, select the pixel channel at the permuted index.
+    5.  Replace the LSB of that channel with the payload bit.
+    - `new_val = (old_val & ~1) | bit`
+
+### 4.2 Audio LSB
+- **Carrier:** WAV Files.
+- **Logic:**
+    1.  Read audio samples as int16.
+    2.  Flatten to 1D array.
+    3.  Generate random permutation of indices.
+    4.  Replace LSB of selected samples with payload bits.
+
+### 4.3 Advanced Methods (Stubs)
+- **JPEG DCT:** Would operate on quantized DCT coefficients. Requires direct access to JPEG internal structures.
+- **Spread Spectrum:** Would spread bits across frequency bins using a pseudo-random sequence, improving robustness against noise and compression.
+
+## 5. Error Correction (Reed-Solomon)
+- **Library:** `reedsolo`.
+- **Logic:**
+    - The encrypted payload is split into chunks.
+    - Each chunk is padded with parity bytes calculated using polynomial arithmetic over Galois Field(256).
+    - During extraction, if bytes are corrupted (up to Parity/2), the math allows reconstructing the original bytes.
+
+## 6. Diagnostics
+- **PSNR (Peak Signal-to-Noise Ratio):** Measures the ratio between the maximum possible power of a signal and the power of corrupting noise. Higher is better (>40dB is typically invisible).
+- **SSIM (Structural Similarity Index):** detailed comparison of two images. 1.0 is identical.

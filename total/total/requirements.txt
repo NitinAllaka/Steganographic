@@ -1,0 +1,12 @@
+streamlit>=1.28.0
+torch>=2.0.0
+torchaudio>=2.0.0
+numpy>=1.24.0
+librosa>=0.10.0
+soundfile>=0.12.1
+cryptography>=41.0.0
+Pillow>=10.0.0
+PyPDF2>=3.0.0
+opencv-python>=4.8.0
+pesq>=0.0.4
+scikit-image>=0.22.0

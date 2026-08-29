@@ -1,0 +1,77 @@
+----------------------------------------
+FILE: app.py
+PATH: app.py
+ROLE: Main Streamlit application entry point providing the interactive graphical UI for all framework operations.
+----------------------------------------
+
+----------------------------------------
+FILE: universal_pipeline.py
+PATH: system/universal_pipeline.py
+ROLE: Core orchestration engine that dynamically routes secure embedding and extraction tasks to the correct carrier modules.
+----------------------------------------
+
+----------------------------------------
+FILE: secure_pipeline.py
+PATH: system/secure_pipeline.py
+ROLE: Coordinates the secure payload encryption and steganographic embedding workflow for enhanced security.
+----------------------------------------
+
+----------------------------------------
+FILE: receiver_pipeline.py
+PATH: system/receiver_pipeline.py
+ROLE: Coordinates the extraction and decryption workflow to securely retrieve data from stego-carriers.
+----------------------------------------
+
+----------------------------------------
+FILE: audio_embedder.py
+PATH: carriers/audio/audio_embedder.py
+ROLE: Audio carrier logic for handling robust LSB and spread-spectrum data hiding in speech and audio streams.
+----------------------------------------
+
+----------------------------------------
+FILE: image_embedder.py
+PATH: carriers/image/image_embedder.py
+ROLE: Image carrier logic for integrating secure payloads invisibly within image spatial domains.
+----------------------------------------
+
+----------------------------------------
+FILE: video_embedder.py
+PATH: carriers/video/video_embedder.py
+ROLE: Video carrier logic applying frame-by-frame steganography and FFmpeg reconstruction to preserve video integrity.
+----------------------------------------
+
+----------------------------------------
+FILE: pdf_embedder.py
+PATH: carriers/pdf/pdf_embedder.py
+ROLE: PDF carrier logic designed for secure data concealment within standard document structures natively.
+----------------------------------------
+
+----------------------------------------
+FILE: encryption.py
+PATH: security/encryption.py
+ROLE: Implements robust cryptographic operations, securing payloads with algorithms such as AES-GCM prior to embedding.
+----------------------------------------
+
+----------------------------------------
+FILE: payload_formatter.py
+PATH: security/payload_formatter.py
+ROLE: Formats and manages data payloads, including magic headers and sizes, to guarantee reliable extraction mapping.
+----------------------------------------
+
+----------------------------------------
+FILE: carrier_recommender.py
+PATH: intelligence/carrier_recommender.py
+ROLE: Intelligent analysis module that evaluates capacity requirements and automatically recommends optimal carrier channels.
+----------------------------------------
+
+----------------------------------------
+FILE: unet.py
+PATH: models/unet.py
+ROLE: Defines the core deep learning architecture specifically utilized for the SEGAN speech enhancement pipeline.
+----------------------------------------
+
+----------------------------------------
+FILE: metrics.py
+PATH: evaluation/metrics.py
+ROLE: Computes robust academic evaluation metrics (e.g., SNR, SSIM, PESQ) to quantifiably assess signal integrity.
+----------------------------------------
